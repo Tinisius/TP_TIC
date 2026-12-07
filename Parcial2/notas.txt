@@ -1,0 +1,3 @@
+Las probabilidades conjuntas (o simultaneas) P(ai, bj) en un canal de comunicación representan la probabilidad de que se transmita un símbolo específico en la entrada y, simultáneamente, se reciba otro símbolo específico en la salida. Miden la probabilidad de que dos eventos ocurran al mismo tiempo
+
+La entropía conjunta en un canal de comunicación, denotada como H(A,B), mide la incertidumbre promedio total asociada a los pares de símbolos de entrada A y de salida B que ocurren simultáneamente en el canal.

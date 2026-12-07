@@ -1,0 +1,27 @@
+P5 - EXPLICACION Y ANALISIS
+
+a- Las probabilidades a priori salen de contar cuantas veces aparece cada simbolo y dividirlo por el total. Para armar la matriz del canal, primero la ponemos toda en cero, despues contamos las veces que aparece cada par de entrada y salida y, al final, normalizamos cada fila para que sume 1. Asi obtenemos P(bj/ai).
+
+Analisis: P(0) = 15/32 = 0.469 y P(1) = 17/32 = 0.531. O sea, el 1 aparece un poco mas que el 0. La matriz muestra que salidas podemos obtener para cada simbolo que entra y con que probabilidad. Por ejemplo, cuando entra un 0 nunca sale H ni I, mientras que cuando entra un 1 pueden aparecer los cuatro simbolos.
+
+b- Para que el canal sea sin ruido, cada columna tiene que tener un solo valor distinto de cero. En cambio, para que sea determinante, eso tiene que pasar en cada fila.
+
+Analisis: en este caso no se cumple ninguna de las dos condiciones, porque hay filas y columnas con mas de un valor distinto de cero. Por eso el canal no entra en ninguna de esas dos clasificaciones. Esto tambien significa que tanto H(A/B) como H(B/A) son mayores que cero, algo que se ve en el punto c.
+
+c- Para calcular la equivocacion H(A/B), primero obtenemos P(bj) y despues usamos Bayes para calcular P(ai/bj) en cada columna. Con esas probabilidades calculamos la entropia de cada columna y la ponderamos por P(bj). Para la perdida H(B/A), hacemos algo parecido pero con las filas: calculamos la entropia de cada una y la ponderamos por P(ai). Por ultimo, la informacion mutua se obtiene con I(A,B) = H(A) - H(A/B).
+
+Analisis: los resultados son H(A) = 0.997, H(A/B) = 0.716 e I(A,B) = 0.281 bits. Esto quiere decir que, de los 0.997 bits de incertidumbre que habia en la entrada, solo 0.281 bits llegan a traves del canal. Los otros 0.716 quedan como equivocacion, es decir, la incertidumbre que sigue habiendo sobre A despues de observar B. Por otro lado, H(B/A) = 1.469 representa la incertidumbre que queda en la salida incluso cuando conocemos la entrada. Como comprobacion, H(B) = 1.75 y se cumple que H(B) = I(A,B) + H(B/A).
+
+d- Para reducir el canal comparamos las columnas de a pares. Si una columna es proporcional a otra, se pueden juntar sumando sus valores. Para comprobarlo, buscamos que se cumpla P(b1/a) = k * P(b2/a) para todas las filas, usando siempre la misma constante k. Si en una fila hay un cero y en la otra un valor distinto de cero, no son proporcionales.
+
+Analisis: las columnas F y G son proporcionales, con k = 1/2, y las columnas H e I tambien lo son, con k = 1. Al unirlas queda una matriz 2x2: [[1, 0], [0.529, 0.471]]. Esta reduccion no hace perder informacion mutua ni capacidad, porque las probabilidades a posteriori de F y G son iguales entre si, y lo mismo pasa con H e I. En otras palabras, distinguir esos simbolos no aporta informacion adicional sobre la entrada. Ademas, trabajar con una matriz 2x2 simplifica el calculo de la capacidad.
+
+e- Como la entrada tiene dos simbolos, alcanza con elegir una sola probabilidad: P(1) = x, y entonces P(0) = 1 - x. El programa recorre valores de x entre 0 y 1, calcula la informacion mutua para cada uno y se queda con el valor mas alto y la probabilidad con la que se obtuvo. Para la probabilidad de error, en cada columna calculamos las probabilidades conjuntas P(ai)P(bj/ai). Despues elegimos como entrada mas probable la que tenga el valor mayor y consideramos las demas como errores. Sumando esos errores en todas las columnas obtenemos P(e).
+
+Analisis: la capacidad da C = 0.2988 bits y se alcanza aproximadamente con P(0) = 0.60 y P(1) = 0.40. Como la informacion mutua de la fuente original es 0.281, la distribucion real no es la que aprovecha al maximo el canal. El recorrido de valores aproxima la condicion dI/dp = 0 que aparece en la diapositiva. Como la informacion mutua es concava en x y tiene un unico maximo, usar 100000 pasos da una aproximacion bastante precisa, con un error en x menor a 1e-5.
+
+Ademas, H(A) = 0.997 es mayor que C = 0.299. Por lo tanto, no se cumple la condicion H <= C del Segundo Teorema y no se puede transmitir de forma confiable a esa tasa sin aplicar codificacion de canal. La probabilidad de error es P(e) = 0.28125. La regla termina decidiendo F y G como entrada 0, y H e I como entrada 1. En la muestra eso da 9 errores sobre 32 simbolos, aproximadamente un 28%. Hay que tener en cuenta que la matriz se construyo usando esa misma muestra.
+
+f- Los 32 bits se acomodan en una matriz de 4 filas por 8 columnas. La primera fila corresponde al LRC, que controla la paridad de las columnas, y las otras tres contienen caracteres ASCII de 7 bits junto con su bit VRC. Se usa paridad par. Para corregir, buscamos si hay alguna fila con paridad incorrecta y alguna columna que tambien la tenga. Si aparece una de cada una, el bit que esta en su cruce es el que se invierte.
+
+Analisis: la fila 2 tiene cinco unos, asi que falla la paridad, y tambien falla la columna 6. Al invertir el bit que esta en la interseccion, el caracter 1001111 ('O') pasa a ser 1001101 ('M'), por lo que el mensaje corregido queda como "MAR". La distancia minima del codigo con VRC y LRC es 4: permite detectar hasta 3 errores y corregir uno. En este caso se corrige un unico bit. Ese error esta en la secuencia de entrada y no corresponde al ruido del canal que se modelo en la matriz.

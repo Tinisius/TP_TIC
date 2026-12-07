@@ -150,6 +150,24 @@ def clasificarCanal(matriz, tol=0.000000001):
 
 # - - - - - - - - - - - - METRICAS DEL CANAL
 
+#P(bj)
+def probSalida_bj(entrada:str, salida:str, bj:str):
+    matriz = generarMatrizCanal(entrada, salida)
+    probsEntrada = [p for _, p in sorted(probabilidadesTexto(entrada).items())]   #ordenado por simbolo
+    alfSalida = sorted(generarAlfabeto(salida))
+    prob = 0
+    for i in range(len(matriz)):
+        prob += probsEntrada[i] * matriz[i][alfSalida.index(bj)]
+    return prob
+
+#P(ai/bj)
+def probAPosteriori(entrada:str, salida:str, ai:str, bj:str):
+    matriz = generarMatrizCanal(entrada, salida)
+    alfEntrada = sorted(generarAlfabeto(entrada))
+    alfSalida = sorted(generarAlfabeto(salida))
+    probsEntrada = [p for _, p in sorted(probabilidadesTexto(entrada).items())]   #ordenado por simbolo
+    return matriz[alfEntrada.index(ai)][alfSalida.index(bj)] * probsEntrada[alfEntrada.index[ai]] / probSalida_bj(entrada, salida, bj)
+
 #H(A)
 def entropiaAprioriA(matriz, entrada: str):
     filas = len(matriz) #R
@@ -162,8 +180,12 @@ def entropiaAprioriA(matriz, entrada: str):
     return entropia
 
 #H(A/B)
-def equivocacionCanal(matriz, entrada: str):
-    probsEntrada = [p for _, p in sorted(probabilidadesTexto(entrada).items())]   #ordenado por simbolo
+def equivocacionCanal(matriz, entrada):
+    if isinstance(entrada, str):
+        probsEntrada = [p for _, p in sorted(probabilidadesTexto(entrada).items())]   #ordenado por simbolo
+    else:
+        probsEntrada = entrada
+        
     filas = len(matriz)
     cols = len(matriz[0])
     equivocacion = 0
@@ -295,7 +317,10 @@ def capacidadCanal2x2(matriz2x2, pasos=100000):
 
 #qué tan seguido te equivocas al adivinar la entrada cuando solo ves la salida
 def probabilidadError(matriz, entrada: str):
-    probsEntrada = [p for _, p in sorted(probabilidadesTexto(entrada).items())]
+    if isinstance(entrada, str):
+        probsEntrada = [p for _, p in sorted(probabilidadesTexto(entrada).items())]   #ordenado por simbolo
+    else:
+        probsEntrada = entrada
     error = 0
 
     for j in range(len(matriz[0])):         #por cada COLUMNA (salida bj)

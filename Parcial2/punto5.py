@@ -39,3 +39,5 @@ print("P(1): ", capacidadYMaxX[2])
 print("P(e) (prob de error): ", probabilidadError(mat, entrada))
 
 print("mensaje corregido: ", corregirParidad(entrada))
+
+print(probSalida_bj(entrada, salida, "F"))

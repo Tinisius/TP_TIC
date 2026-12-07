@@ -283,12 +283,19 @@ def esMemoriaNula(mensaje, tol=0.001):
 # COMPACTITUD
 
 #RECIBE O 2 DICCIONARIOS O 2 LISTAS, NADA DE UNO Y UNO
-def longMediaCod(codigo, probsCod):
-    #si el llamado es long_media_cod({'K': '00', 'J': '01'}, {'K': 0.4, 'J': 0.6})
-    if isinstance(codigo, dict) and isinstance(probsCod, dict):
-        return sum(len(codigo[s]) * probsCod[s] for s in codigo)
 
-    #si el llamado es long_media_cod(['00', '01'], [0.4, 0.6])
+
+def longMediaCod(codigo, probsCod):
+    #si el llamado es long_media_cod({'0': '0', '1': '1'}, {'1': 0.4, '0': 0.6})
+    if isinstance(codigo, dict) and isinstance(probsCod, dict):
+        #return sum(len(codigo[s]) * probsCod[s] for s in codigo)
+        codList = [v for k, v in sorted(codigo.items())]
+        probs = [v for k, v in sorted(probsCod.items())]
+        L = 0
+        for i in range(len(codList)):
+            L += len(codList[i])*probs[i]
+        return L
+
     L = 0
     for i in range(len(codigo)):
         L += len(codigo[i])*probsCod[i]
