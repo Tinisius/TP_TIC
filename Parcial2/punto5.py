@@ -28,7 +28,7 @@ print("I(A,B) (informacion mutua): ", informacionMutua(mat, entrada))
 
 mostrarMatrizReducida(entrada, salida)
 
-capacidadYMaxX = capacidadCanal2x2(matrizReducida(entrada, salida))
+capacidadYMaxX = capacidadCanal2xN(matrizReducida(entrada, salida))
 
 print("capacidad del canal reducido: ", capacidadYMaxX[0])
 

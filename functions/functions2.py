@@ -169,15 +169,29 @@ def probAPosteriori(entrada:str, salida:str, ai:str, bj:str):
     return matriz[alfEntrada.index(ai)][alfSalida.index(bj)] * probsEntrada[alfEntrada.index[ai]] / probSalida_bj(entrada, salida, bj)
 
 #H(A)
-def entropiaAprioriA(matriz, entrada: str):
-    filas = len(matriz) #R
-    probsEntrada = [p for _, p in sorted(probabilidadesTexto(entrada).items())]   #ordenado por simbolo
-    entropia = 0
+def entropiaAprioriA(entrada):
+    if isinstance(entrada, str):
+        probsEntrada = [p for _, p in sorted(probabilidadesTexto(entrada).items())]   #ordenado por simbolo
+    else:
+        probsEntrada = entrada
 
-    for i in range(filas):
-        if probsEntrada[i] > 0:
-            entropia += probsEntrada[i] *  math.log(1 / probsEntrada[i], 2)
-    return entropia
+    return entropiaProbs(probsEntrada, 2)
+
+#H(B)
+def entropiaDeSalidaB(matriz, entrada):
+    if isinstance(entrada, str):
+        probsEntrada = [p for _, p in sorted(probabilidadesTexto(entrada).items())]   #ordenado por simbolo
+    else:
+        probsEntrada = entrada
+
+    entropiaSalida = 0  #H(B)
+    for j in range(len(matriz[0])):      #por cada COLUMNA (salida bj) P(bj)
+        probSalida = 0
+        for i in range(2):      #por cada FILA de esa columna
+            probSalida += probsEntrada[i] * matriz[i][j]      # P(bj) = suma de P(ai) * P(bj/ai) (SE USA PAR CALCULAR H(B))
+        if probSalida > 0:
+            entropiaSalida += probSalida * math.log(1 / probSalida, 2)   #H(B) = suma de P(bj) * log2(1/P(bj))
+    return entropiaSalida
 
 #H(A/B)
 def equivocacionCanal(matriz, entrada):
@@ -185,7 +199,6 @@ def equivocacionCanal(matriz, entrada):
         probsEntrada = [p for _, p in sorted(probabilidadesTexto(entrada).items())]   #ordenado por simbolo
     else:
         probsEntrada = entrada
-        
     filas = len(matriz)
     cols = len(matriz[0])
     equivocacion = 0
@@ -211,6 +224,11 @@ def equivocacionCanal(matriz, entrada):
 
 #H(B/A)
 def perdidaCanal(matriz, entrada):
+    if clasificarCanal(matriz) == "determinante":
+        print("\033[33m > es determinante asi que H(B/A) = 0 \033[0m")
+        return 0
+
+
     if isinstance(entrada, str):
         probsEntrada = [p for _, p in sorted(probabilidadesTexto(entrada).items())]   #ordenado por simbolo
     else:
@@ -227,8 +245,21 @@ def perdidaCanal(matriz, entrada):
     return perdida
 
 #I(A,B)
-def informacionMutua(matriz, entrada: str):
-    return entropiaAprioriA(matriz, entrada) - equivocacionCanal(matriz, entrada)
+def informacionMutua(matriz, entrada):
+    if isinstance(entrada, str):
+        probsEntrada = [p for _, p in sorted(probabilidadesTexto(entrada).items())]   #ordenado por simbolo
+    else:
+        probsEntrada = entrada
+    
+    if clasificarCanal(matriz) == "sin ruido":
+        print("\033[33m > es sin ruido asi que I(A,B) = H(A) \033[0m")
+        return entropiaAprioriA(entrada)
+
+    if clasificarCanal(matriz) == "determinante":
+        print("\033[33m > es determinante asi que I(A,B) = H(B) \033[0m")
+        return entropiaProbs(probsEntrada, 2)
+    
+    return entropiaAprioriA(entrada) - equivocacionCanal(matriz, entrada)
 
 # - - - - - - - - - - - - CANAL REDUCIDO
 
@@ -282,11 +313,11 @@ def mostrarMatrizReducida(entrada, salida):
             print(" | ", format(prob, ".4f"), end="")
         print("\n")
 
-#si la matriz es de 2x2 (en general la reducida)
-def capacidadCanal2x2(matriz2x2, pasos=100000):
-    if len(matriz2x2) != 2 or len(matriz2x2[0]) != 2:
-        print("LAS DIMENSIONES DEBEN SER 2x2")
-        return -1
+#si la matriz es de 2xN
+def capacidadCanal2xN(matriz2xN, pasos=10000):
+
+    if clasificarCanal(matriz2xN) == "sin ruido":
+        print("\033[33m > es sin ruido asi que las probabilidades son equiprobables (no hace falta \"derivar\") \033[0m")
     
     mejorI = 0
     mejorX = 0
@@ -297,15 +328,15 @@ def capacidadCanal2x2(matriz2x2, pasos=100000):
         probEntrada = [1 - x, x]    #[0.0001, 0.9999] => [0.0003, 0.9997] => ... => [0.9999, 0.0001]
 
         entropiaSalida = 0  #H(B)
-        for j in range(2):      #por cada COLUMNA (salida bj) P(bj)
+        for j in range(len(matriz2xN[0])):      #por cada COLUMNA (salida bj) P(bj)
             probSalida = 0
             for i in range(2):      #por cada FILA de esa columna
-                probSalida += probEntrada[i] * matriz2x2[i][j]      # P(bj) = suma de P(ai) * P(bj/ai) (SE USA PAR CALCULAR H(B))
+                probSalida += probEntrada[i] * matriz2xN[i][j]      # P(bj) = suma de P(ai) * P(bj/ai) (SE USA PAR CALCULAR H(B))
             if probSalida > 0:
                 entropiaSalida += probSalida * math.log(1 / probSalida, 2)   #H(B) = suma de P(bj) * log2(1/P(bj))
 
         # H(B/A) = suma de P(ai) * H(fila i)
-        perdida = perdidaCanal(matriz2x2, probEntrada)
+        perdida = perdidaCanal(matriz2xN, probEntrada)
 
         info = entropiaSalida - perdida             #I(A,B) = H(B) - H(B/A) (por simetria es lo mismo que H(A) - H(A/B))
         if info > mejorI:           #nos quedamos con el maximo
@@ -370,3 +401,14 @@ def corregirParidad(mensaje):
         bits = "".join(str(b) for b in fila[:7])
         texto += chr(int(bits, 2))
     return texto
+
+def probsSalidaCanal(matriz, entrada):
+    #P(bj) = sum_i P(ai) * P(bj/ai)
+    return [sum(entrada[i] * matriz[i][j] for i in range(len(matriz)))
+            for j in range(len(matriz[0]))]
+
+def canalCompuesto(canal1, canal2):
+    #simplemente multiplica las matrices
+    return [[sum(canal1[i][k] * canal2[k][j] for k in range(len(canal2)))
+             for j in range(len(canal2[0]))]
+            for i in range(len(canal1))]
