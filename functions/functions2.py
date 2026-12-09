@@ -18,6 +18,7 @@ def codificacion_huffman(mensaje):
     return codificacion_huffman_probabilidades(probabilidadesTexto(mensaje))
 
 #transforma {"aa": 0.1, "ab": 0.5, "ac": 0.4} en => {'ac': '0', 'aa': '10', 'ab': '11'}
+#Se parte de los símbolos ordenados por probabilidad. Se fusionan los dos menos probables en un símbolo equivalente de probabilidad igual a la suma, repitiendo hasta quedar con dos estados. Luego, hacia atrás, se asigna 0 y 1 a los dos últimos y cada símbolo fusionado hereda el código de su padre agregando un bit
 def codificacion_huffman_probabilidades(probabilidades: dict):
     if not probabilidades:
         return {}

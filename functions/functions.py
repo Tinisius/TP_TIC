@@ -45,6 +45,7 @@ def entropiaTextoMarkov(mensaje, r):
     return entropia
 
 
+#Para calcular la entropia del codigo calculamos la suma de cada una de las entropias de cada simbolo siendo la entropia de cada simbolo como la probabilidad por la infomacion del mismo
 def entropiaTexto(mensaje, r):
     #recibe un string y calcula la entropia del mensaje
 
@@ -94,6 +95,7 @@ def entropiaProbs(probs, r):
 
 # PARA GENERAR EXTENSION
 
+#Para generar la extension uso un vector de N posiciones donde cada posicion representa el indice del simbolo que quiero concatenar a la palabra, genero la palabra usando esa pos como indice y avanzo la palabra, para avanzar la palabra hago una especie de "suma binaria" solo que es Q-aria (genera carry al llegar a q)
 def generarExtensionFuente(alfabeto, probabilidades, n):
     #recibe 2 listas (alfabeto y sus probabilidades(lista o dict, de preferencia lista)) 
     #y devuelve una extension de orden N a modo de 2 listas (alfabeto y sus probabilidades)
@@ -187,12 +189,13 @@ def esUnivoco(codigo):
 
 # GENERAR MATRIZ DE TRANSICION
 
+#Para generar la matriz recorro todo el mensaje guardando el simbolo actual y el anterior, uso el inidice del simbolo y su anterior para indicar la cantidad de veces que transiciona de un simbolo a otro, y normalizo la matriz (ya que la suma de las probabilidades salientes debe de ser 1
 def generarMatrizTrans(mensaje, HardCodedAlfabeto=None):
     if HardCodedAlfabeto is not None:
         #PARA MOSTRAR LA MATRIZ EN EL ORDEN QUE QUERRAMOS
         alfabeto = HardCodedAlfabeto
     else:
-        alfabeto = generarAlfabeto(mensaje)
+        alfabeto = sorted(generarAlfabeto(mensaje))
 
     N = len(alfabeto)
     mat = [[0 for _ in range(N)] for _ in range(N)]
@@ -269,7 +272,7 @@ def escribirMatTrans(mensaje, HardCodedAlfabeto=None):
             print(f"[{prob:.8f}] ", end="")  
         print("\n") 
 
-
+#Para determinar si es de memoria nula generamos un vector con las diferencias entre el maximo y el minimo de cada fila de la matriz luego verificamos que la Maxima diferencia del vector generado sea menor que la tolerancia
 def esMemoriaNula(mensaje, tol=0.001):
     mat = generarMatrizTrans(mensaje)
     N = len(generarAlfabeto(mensaje))
@@ -284,7 +287,7 @@ def esMemoriaNula(mensaje, tol=0.001):
 
 #RECIBE O 2 DICCIONARIOS O 2 LISTAS, NADA DE UNO Y UNO
 
-
+#Para calcular la longitud media del codigo simplemente calculamos la suma ponderada de las longitudes de cada palabra codigo
 def longMediaCod(codigo, probsCod):
     #si el llamado es long_media_cod({'0': '0', '1': '1'}, {'1': 0.4, '0': 0.6})
     if isinstance(codigo, dict) and isinstance(probsCod, dict):
@@ -301,6 +304,7 @@ def longMediaCod(codigo, probsCod):
         L += len(codigo[i])*probsCod[i]
     return L
 
+#Para calcular sumatoria de kraft calculo la suma de cada r elevado a la -longitud de cada palabra codigo
 def inecKraft(codigo, r):
     sum = 0
     for c in codigo:

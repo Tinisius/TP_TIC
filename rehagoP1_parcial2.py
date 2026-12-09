@@ -17,7 +17,7 @@ probs = probabilidadesTexto(mensaje)
 
 print("long Media 1: ", longMediaCod(codHuff, probs))
 
-print("efficiencia 1: ", eficienciaProbs(probs, codHuff))
+print("eficiencia 1: ", eficienciaProbs(probs, codHuff))
 
 print("- - - - - - - - - orden 2 - - - - - - - - - - - ")
 
@@ -34,16 +34,16 @@ print("efic 2: ", eficienciaProbs(probabilidadesFuenteExtendida2, codExt2))
 
 print(" - - - - - - - - - orden 3 - - - - - - - - - - - ")
 
-alfExt2, probsExt2 = generarExtensionFuente(generarAlfabeto(mensaje), probabilidadesTexto(mensaje), 3)
+alfExt3, probsExt3 = generarExtensionFuente(generarAlfabeto(mensaje), probabilidadesTexto(mensaje), 3)
 
 #transforma ["aa", "ab", ...] y [0.1, 0.5, ...] en => {"aa": 0.1, "ab": 0.5, ...}
-probabilidadesFuenteExtendida2 = dict(zip(alfExt2, probsExt2))
+probabilidadesFuenteExtendida3 = dict(zip(alfExt3, probsExt3))
 
-codExt2 = codificacion_huffman_probabilidades(probabilidadesFuenteExtendida2)
+codExt3 = codificacion_huffman_probabilidades(probabilidadesFuenteExtendida3)
 
-print("long media 2: ", longMediaCod(codExt2, probabilidadesFuenteExtendida2))
+print("long media 3: ", longMediaCod(codExt3, probabilidadesFuenteExtendida3))
 
-print("efic 2: ", eficienciaProbs(probabilidadesFuenteExtendida2, codExt2))
+print("efic 3: ", eficienciaProbs(probabilidadesFuenteExtendida3, codExt3))
 
 
 explicacion = "a - para calcular la entropia caculamos las probabilidades de aparicion de cada simbolo del mensaje, y calculamos una suma de cada probabilidad por su respectiva cantidad de informacion (siendo esta ultima como el logaritmo de la inversa de la probabilidad)" \
